@@ -7,7 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $message = htmlspecialchars($_POST['message']);
 
     // Your Gmail email address
-    $to = "your-email@gmail.com";
+    $to = "francisjusticeessien15@gmail.com";
     
     // Create email headers
     $headers = "From: " . $name . " <" . $email . ">\r\n";
