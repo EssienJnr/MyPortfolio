@@ -2438,3 +2438,100 @@ textarea.form-control {
 #contact-info .contact-info-item a:focus {
     text-decoration: underline;
 }
+
+
+
+/* =================================
+   WHY WORK WITH ME SECTION
+================================= */
+
+.section-professional {
+    padding-bottom: 0;
+}
+
+.professional-background {
+    padding: 60px 0;
+    color: #ffffff;
+}
+
+.professional-background .row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.professional-background .row > div {
+    display: flex;
+}
+
+.professional-card {
+    width: 100%;
+    padding: 30px 20px;
+    margin: 15px 0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+/* Card hover effect */
+
+.professional-card:hover {
+    transform: translateY(-8px);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Icons */
+
+.professional-card .rectangle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 25px;
+    border: 2px solid #ffffff;
+    background: transparent;
+}
+
+.professional-card .rectangle i {
+    font-size: 27px;
+    color: #ffffff;
+}
+
+/* Card headings */
+
+.professional-card h3 {
+    font-size: 19px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 15px;
+}
+
+/* Card descriptions */
+
+.professional-card p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #f0f0f0;
+    margin-bottom: 0;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 767px) {
+
+    .professional-background {
+        padding: 30px 0;
+    }
+
+    .professional-background .row > div {
+        width: 100%;
+    }
+
+    .professional-card {
+        padding: 25px 20px;
+        margin: 10px 0;
+    }
+}
+
