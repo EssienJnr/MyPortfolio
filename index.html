@@ -1308,24 +1308,81 @@
         </section><!-- /.section-twitter-->
         <!-- End Twitter section -->
 
+        
         <!-- Contacts section -->
-        <!-- modify this form HTML and place wherever you want your form -->
-        <form
-          action="https://formspree.io/f/mwlbedyn"
-          method="POST"
-        >
-          <label>
-            Your email:
-            <input type="email" name="email">
-          </label>
-          <label>
-            Your message:
-            <textarea name="message"></textarea>
-          </label>
-          <!-- your other form fields go here -->
-          <button type="submit">Send</button>
-        </form>
+        <section class="site-section section-contact" id="contact">
+        
+            <div class="container">
+        
+                <h2>CONTACT</h2>
+                <p class="section-subtitle"><span>ME</span></p>
+        
+                <p class="text-center" style="margin-bottom: 30px;">
+                    Have a project in mind? I'd love to hear from you.
+                </p>
+        
+                <form action="https://formspree.io/f/mwlbedyn" method="POST">
+        
+                    <div class="row">
+        
+                        <!-- Name -->
+                        <div class="col-md-4">
+                            <input class="form-control"
+                                   type="text"
+                                   name="name"
+                                   placeholder="Your Name"
+                                   aria-label="Your Name"
+                                   required>
+                        </div>
+        
+                        <!-- Email -->
+                        <div class="col-md-4">
+                            <input class="form-control"
+                                   type="email"
+                                   name="email"
+                                   placeholder="Your Email"
+                                   aria-label="Your Email"
+                                   required>
+                        </div>
+        
+                        <!-- Subject -->
+                        <div class="col-md-4">
+                            <input class="form-control"
+                                   type="text"
+                                   name="subject"
+                                   placeholder="Subject"
+                                   aria-label="Subject"
+                                   required>
+                        </div>
+        
+                        <!-- Message -->
+                        <div class="col-sm-12">
+                            <textarea class="form-control"
+                                      name="message"
+                                      placeholder="Your Message"
+                                      aria-label="Your Message"
+                                      rows="6"
+                                      required></textarea>
+                        </div>
+        
+                        <!-- Submit Button -->
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-inverted">
+                                Send Message
+                                <i class="fa fa-paper-plane"
+                                   aria-hidden="true"></i>
+                            </button>
+                        </div>
+        
+                    </div>
+        
+                </form>
+        
+            </div>
+        
+        </section>
         <!-- End Contacts section -->
+
 
       <!-- Direct Contact Information section -->
 <section class="site-section section-contact-details text-center"
