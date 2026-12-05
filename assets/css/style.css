@@ -2535,3 +2535,81 @@ textarea.form-control {
     }
 }
 
+
+/* ==================================
+   CONTACT FORM STYLING
+================================== */
+
+.section-contact {
+    padding: 70px 0;
+    background-color: #ffffff;
+}
+
+#contact .form-control {
+    height: 50px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+    background-color: #fafafa;
+    font-size: 15px;
+    box-shadow: none;
+    transition: all 0.3s ease;
+}
+
+/* Input focus effect */
+
+#contact .form-control:focus {
+    border-color: #196ab3;
+    background-color: #ffffff;
+    box-shadow: 0 0 8px rgba(25, 106, 179, 0.15);
+    outline: none;
+}
+
+/* Message box */
+
+#contact textarea.form-control {
+    height: 160px;
+    resize: vertical;
+}
+
+/* Send Message button */
+
+#contact button[type="submit"] {
+    padding: 14px 35px;
+    background-color: #196ab3;
+    color: #ffffff;
+    border: 2px solid #196ab3;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+
+/* Button hover effect */
+
+#contact button[type="submit"]:hover {
+    background-color: #ffffff;
+    color: #196ab3;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+#contact button i {
+    margin-left: 8px;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 767px) {
+    .section-contact {
+        padding: 40px 0;
+    }
+
+    #contact button[type="submit"] {
+        width: 100%;
+    }
+}
+
+
