@@ -2406,3 +2406,35 @@ textarea.form-control {
     width: 36px;
   }
 }
+
+
+/* Direct Contact Information */
+
+#contact-info {
+    padding: 50px 0;
+    background: #f7f7f7;
+}
+
+#contact-info .contact-info-item {
+    padding: 18px 12px;
+}
+
+#contact-info .contact-info-item i {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+#contact-info .contact-info-item h3 {
+    font-size: 18px;
+    margin: 0 0 10px;
+}
+
+#contact-info .contact-info-item a {
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
+#contact-info .contact-info-item a:hover,
+#contact-info .contact-info-item a:focus {
+    text-decoration: underline;
+}
