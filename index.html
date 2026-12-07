@@ -195,6 +195,76 @@
 }
 </style>
 
+<style id="portfolio-reading-flow">
+
+/* Reading-flow navigation: keep controls within reach, not the whole page fixed. */
+.up-tabs {overflow-anchor:none; --up-header-offset:0px;}
+.up-tab-nav {
+    position:sticky; top:var(--up-header-offset); z-index:20;
+    background:#fff; padding:6px 0 0; margin:0 0 22px;
+    border-radius:7px 7px 0 0;
+    box-shadow:0 6px 18px rgba(20,48,78,.09);
+}
+.up-tab-nav .up-tab-list:not([hidden]) {margin:0; box-shadow:none; border-radius:0;}
+.up-tab-nav .up-tab {
+    min-height:52px; padding:10px 9px; gap:10px;
+    flex-direction:row; text-align:left;
+}
+.up-tab-nav .up-tab-label {font-size:12px; line-height:1.3;}
+.up-tab-nav .up-diamond {width:24px;height:24px;}
+.up-tab-nav .up-diamond i {font-size:13px;}
+.up-tab-nav .up-tab[aria-selected="true"]::after {display:none;}
+.up-tab-nav .up-tab[aria-selected="true"] {box-shadow:inset 0 -3px 0 #104c83;}
+.up-mobile-picker {display:none;}
+.up-reading-footer {
+    display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    gap:12px; align-items:center; margin:22px 0 6px;
+    padding:16px 0 0; border-top:1px solid #dce5ee;
+}
+.up-reading-btn {
+    display:flex; align-items:center; justify-content:flex-start; gap:10px;
+    min-width:0; min-height:52px; padding:10px 14px;
+    background:#fff; color:#196ab3; border:1px solid #cbdbe9;
+    border-radius:6px; font:inherit; text-align:left; cursor:pointer;
+    transition:background .2s,color .2s,border-color .2s;
+}
+.up-reading-btn[data-up-next] {justify-content:flex-end; text-align:right;background:#196ab3;color:#fff;border-color:#196ab3;}
+.up-reading-btn:disabled {visibility:hidden; cursor:default;}
+.up-reading-btn:not(:disabled):hover {background:#eef5fc;color:#104c83;border-color:#196ab3;}
+.up-reading-btn[data-up-next]:not(:disabled):hover {background:#104c83;color:#fff;}
+.up-reading-btn:focus-visible,.up-mobile-picker select:focus-visible {outline:3px solid #e6a73a;outline-offset:2px;}
+.up-reading-btn small {display:block;font-size:11px;line-height:1.4;font-weight:400;}
+.up-reading-btn strong {display:block;font-size:13px;line-height:1.4;overflow-wrap:anywhere;}
+.up-reading-count {font-size:12px; color:#52677b; text-align:center; white-space:nowrap;}
+.up-tab-panel:focus-visible {outline:2px solid #196ab3; outline-offset:4px;}
+@media(max-width:991px) {
+    .up-tab-nav {padding:8px 10px 10px; border-bottom:3px solid #196ab3; margin-bottom:18px;}
+    .up-tab-nav .up-tab-list:not([hidden]) {display:none;}
+    .up-mobile-picker {display:flex;flex-direction:column;gap:4px;}
+    .up-picker-label {font-size:12px;font-weight:600;color:#52677b;margin:0;}
+    .up-mobile-picker select {
+        display:block; width:100%; min-width:0; min-height:44px; margin:0;
+        padding:8px 10px; color:#163b60; background:#fff; border:1px solid #a6c4de;
+        border-radius:5px; font:inherit; font-size:16px; cursor:pointer;
+    }
+}
+@media(max-width:767px) {
+    .up-reading-footer {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+    .up-reading-count {grid-column:1/-1;grid-row:1;}
+    .up-reading-btn {min-height:48px;padding:9px;gap:6px;}
+    .up-reading-btn strong {font-size:12px;}
+    .up-expertise-detail {min-height:0;gap:14px;}
+    /* The large icon-only illustrations repeat the tab icon, so omit them on phones. */
+    .up-expertise-graphic:not(.up-expertise-photo) {display:none;}
+    .up-expertise-photo img {height:145px;}
+    .up-expertise-photo {min-height:0;}
+    .up-tab-panel {margin-bottom:12px;}
+}
+@media(prefers-reduced-motion:reduce) {
+    .up-reading-btn {transition:none;}
+}
+
+</style>
 </head>
 
 <body>
@@ -532,26 +602,138 @@
 
 
 <script id="portfolio-tabs-script">
+
 (function () {
     "use strict";
-    document.querySelectorAll("[data-up-tabs]").forEach(function (group) {
+    var header = document.getElementById("masthead");
+    var nav = document.getElementById("primary-navigation");
+    var groups = Array.from(document.querySelectorAll("[data-up-tabs]"));
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var lastOffset = -1, pending = false;
+    function headerOffset() {
+        var bottom = 0;
+        [header, nav].forEach(function (el) {
+            if (!el) return;
+            var pos = window.getComputedStyle(el).position;
+            var rect = el.getBoundingClientRect();
+            if ((pos === "fixed" || pos === "sticky") && rect.top <= 2 && rect.bottom > 0) {
+                bottom = Math.max(bottom, rect.bottom);
+            }
+        });
+        return Math.ceil(bottom);
+    }
+    function syncOffset() {
+        pending = false;
+        var offset = headerOffset();
+        if (offset === lastOffset) return;
+        lastOffset = offset;
+        groups.forEach(function (g) { g.style.setProperty("--up-header-offset", offset + "px"); });
+    }
+    function requestOffset() {
+        if (!pending) { pending = true; requestAnimationFrame(syncOffset); }
+    }
+    window.addEventListener("scroll", requestOffset, {passive:true});
+    window.addEventListener("resize", requestOffset);
+    if (window.ResizeObserver) {
+        var observer = new ResizeObserver(requestOffset);
+        if (header) observer.observe(header);
+        if (nav) observer.observe(nav);
+    }
+    groups.forEach(function (group, groupIndex) {
         var list = group.querySelector("[data-up-tab-list]");
+        var panelContainer = group.querySelector(".up-tab-panels");
+        if (!list || !panelContainer) return;
         var buttons = Array.from(list.querySelectorAll("[data-up-target]"));
         var panels = buttons.map(function (button) {
             return document.getElementById(button.getAttribute("data-up-target"));
         });
         if (!buttons.length || panels.some(function (panel) { return !panel || !group.contains(panel); })) return;
-        list.setAttribute("role", "tablist");
+        var labels = buttons.map(function (button) {
+            return button.querySelector(".up-tab-label").textContent.trim();
+        });
         var sectionTitle = group.closest("section").querySelector("h2");
-        list.setAttribute("aria-label", sectionTitle ? sectionTitle.textContent.trim() : "Portfolio categories");
-        function activate(index, focus) {
+        var title = sectionTitle ? sectionTitle.textContent.trim() : "Portfolio categories";
+        list.setAttribute("role", "tablist");
+        list.setAttribute("aria-label", title);
+
+        var bar = document.createElement("div");
+        bar.className = "up-tab-nav";
+        list.before(bar);
+        bar.appendChild(list);
+        var picker = document.createElement("div");
+        picker.className = "up-mobile-picker";
+        var label = document.createElement("label");
+        label.className = "up-picker-label";
+        var select = document.createElement("select");
+        select.id = "up-category-picker-" + groupIndex;
+        label.htmlFor = select.id;
+        label.textContent = "Browse " + (groupIndex === 0 ? "expertise" : groupIndex === 1 ? "projects" : "credentials");
+        labels.forEach(function (name, i) {
+            var option = document.createElement("option");
+            option.value = String(i); option.textContent = name; select.appendChild(option);
+        });
+        picker.append(label, select);
+        bar.appendChild(picker);
+
+        var footer = document.createElement("div");
+        footer.className = "up-reading-footer";
+        function makeStep(direction) {
+            var button = document.createElement("button");
+            button.type = "button"; button.className = "up-reading-btn";
+            button.setAttribute(direction === 1 ? "data-up-next" : "data-up-prev", "");
+            var arrow = document.createElement("i");
+            arrow.className = "fa fa-chevron-" + (direction === 1 ? "right" : "left");
+            arrow.setAttribute("aria-hidden", "true");
+            var copy = document.createElement("span");
+            var small = document.createElement("small");
+            small.textContent = direction === 1 ? "Next" : "Previous";
+            var strong = document.createElement("strong");
+            copy.append(small, strong);
+            if (direction === 1) button.append(copy, arrow); else button.append(arrow, copy);
+            footer.appendChild(button);
+            return {button:button, name:strong};
+        }
+        var prev = makeStep(-1);
+        var count = document.createElement("span");
+        count.className = "up-reading-count";
+        count.setAttribute("aria-live", "polite");
+        count.setAttribute("aria-atomic", "true");
+        footer.appendChild(count);
+        var next = makeStep(1);
+        group.appendChild(footer);
+
+        var current = 0, scrollRequest = 0;
+        function showStart(force) {
+            cancelAnimationFrame(scrollRequest);
+            scrollRequest = requestAnimationFrame(function () {
+                syncOffset();
+                var offset = headerOffset() + bar.getBoundingClientRect().height + 14;
+                var rect = panelContainer.getBoundingClientRect();
+                // Avoid moving the page when the new content is already in a comfortable reading position.
+                if (!force && rect.top >= offset - 2 && rect.top < window.innerHeight * 0.67) return;
+                var target = Math.max(0, window.scrollY + rect.top - offset);
+                window.scrollTo({top:target, behavior:reduced.matches ? "instant" : "smooth"});
+            });
+        }
+        function activate(index, origin) {
+            if (index < 0 || index >= buttons.length) return;
+            current = index;
             buttons.forEach(function (button, i) {
                 var active = i === index;
                 button.setAttribute("aria-selected", String(active));
                 button.tabIndex = active ? 0 : -1;
                 panels[i].hidden = !active;
             });
-            if (focus) buttons[index].focus();
+            select.value = String(index);
+            select.setAttribute("aria-controls", panels[index].id);
+            count.textContent = (index + 1) + " of " + buttons.length;
+            prev.button.disabled = index === 0;
+            next.button.disabled = index === buttons.length - 1;
+            prev.name.textContent = labels[index - 1] || "";
+            next.name.textContent = labels[index + 1] || "";
+            if (origin === "keyboard") buttons[index].focus({preventScroll:true});
+            if (origin === "step") panels[index].focus({preventScroll:true});
+            if (origin !== "init") showStart(origin === "step");
         }
         buttons.forEach(function (button, i) {
             button.setAttribute("role", "tab");
@@ -559,25 +741,30 @@
             panels[i].setAttribute("role", "tabpanel");
             panels[i].setAttribute("aria-labelledby", button.id);
             panels[i].tabIndex = 0;
-            button.addEventListener("click", function () { activate(i, false); });
+            button.addEventListener("click", function () { activate(i, "tab"); });
             button.addEventListener("keydown", function (event) {
-                var next;
+                var index;
                 switch (event.key) {
-                    case "ArrowRight": next = (i + 1) % buttons.length; break;
-                    case "ArrowLeft": next = (i + buttons.length - 1) % buttons.length; break;
-                    case "Home": next = 0; break;
-                    case "End": next = buttons.length - 1; break;
+                    case "ArrowRight": index = (i + 1) % buttons.length; break;
+                    case "ArrowLeft": index = (i + buttons.length - 1) % buttons.length; break;
+                    case "Home": index = 0; break;
+                    case "End": index = buttons.length - 1; break;
                     default: return;
                 }
                 event.preventDefault();
-                activate(next, true);
+                activate(index, "keyboard");
             });
         });
-        activate(0, false);
+        select.addEventListener("change", function () { activate(Number(select.value), "select"); });
+        prev.button.addEventListener("click", function () { activate(current - 1, "step"); });
+        next.button.addEventListener("click", function () { activate(current + 1, "step"); });
+        activate(0, "init");
         group.setAttribute("data-up-ready", "");
         list.hidden = false;
     });
+    syncOffset();
 })();
+
 </script>
 
 </body>
